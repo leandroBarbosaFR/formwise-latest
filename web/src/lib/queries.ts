@@ -64,7 +64,8 @@ export const LAYOUT_QUERY = defineQuery(`{
 		googleSiteVerification,
 		bingSiteVerification,
 		googleTagManagerId,
-		"axeptio": axeptio{clientId, cookiesVersions[]{language, version}}
+		"axeptio": axeptio{clientId, cookiesVersions[]{language, version}},
+		"hubspot": hubspot{portalId, region, chat, contactFormId}
 	},
 	"settings": ${singleton('settings')}{
 		siteName,

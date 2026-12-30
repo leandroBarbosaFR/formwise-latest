@@ -66,6 +66,52 @@ export const integrationsType = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'hubspot',
+      title: 'HubSpot (chatbot and contact form)',
+      type: 'object',
+      options: {collapsible: false},
+      fields: [
+        defineField({
+          name: 'portalId',
+          title: 'Hub ID',
+          description: 'The number shown in HubSpot under your account name. Leave empty to turn HubSpot off.',
+          type: 'string',
+          validation: (rule) => rule.regex(/^\d+$/, {name: 'Hub ID (digits only)'}),
+        }),
+        defineField({
+          name: 'region',
+          title: 'Data region',
+          description: 'Europe if your HubSpot address starts with app-eu1.hubspot.com.',
+          type: 'string',
+          options: {
+            list: [
+              {title: 'Europe (eu1)', value: 'eu1'},
+              {title: 'North America (na1)', value: 'na1'},
+            ],
+            layout: 'radio',
+          },
+          initialValue: 'eu1',
+        }),
+        defineField({
+          name: 'chat',
+          title: 'Show the chatbot on the website',
+          description:
+            'The chatbot itself is built in HubSpot → Chatflows. It only appears once the visitor accepts "hubspot" in the Axeptio banner, so HubSpot must be one of the services of every banner.',
+          type: 'boolean',
+          initialValue: false,
+        }),
+        defineField({
+          name: 'contactFormId',
+          title: 'Contact form ID',
+          description:
+            'The ID (GUID) of a HubSpot form with the fields email, firstname, lastname, company and message. Messages from the contact page are then also added to HubSpot.',
+          type: 'string',
+          validation: (rule) =>
+            rule.regex(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, {name: 'form ID'}),
+        }),
+      ],
+    }),
   ],
   preview: {prepare: () => ({title: 'Integrations'})},
 })

@@ -56,6 +56,10 @@ const structuredData = JSON.stringify(
 const axeptio = ctx.layout.integrations?.axeptio;
 const banners = axeptio?.cookiesVersions ?? [];
 const gtmId = ctx.layout.integrations?.googleTagManagerId;
+// HubSpot chatbot, configured in Sanity → Integrations. It sets cookies, so without a cookie banner
+// to ask for consent it stays off. Also off in the Studio's preview.
+const hubspot = ctx.layout.integrations?.hubspot;
+const chatPortalId = hubspot?.chat && axeptio?.clientId && !getPreview() ? hubspot.portalId : undefined;
 const cookiesVersion = (
 	banners.find((b) => b.language === ctx.lang) ??
 	banners.find((b) => b.language === BASE_LANGUAGE) ??
@@ -216,6 +220,13 @@ const cookiesVersion = (
 
 			// Lead source (UTM, Google Ads click) and conversion events for Google Tag Manager
 			initTracking();
+		</script>
+		{chatPortalId && <div data-hubspot-chat={chatPortalId} data-region={hubspot?.region ?? 'eu1'} hidden />}
+		<script>
+			import { initHubspotChat } from '../lib/hubspotChat';
+
+			// HubSpot chatbot, once the visitor accepts it in the cookie banner
+			initHubspotChat();
 		</script>
 		<!-- Traffic in Vercel → Analytics: cookieless, so it counts every visit without the consent banner -->
 		{!getPreview() && <Analytics />}

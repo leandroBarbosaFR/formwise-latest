@@ -86,6 +86,12 @@ export interface Integrations {
 		clientId?: string;
 		cookiesVersions?: { language: string; version: string }[];
 	};
+	hubspot?: {
+		portalId?: string;
+		region?: 'eu1' | 'na1';
+		chat?: boolean;
+		contactFormId?: string;
+	};
 }
 
 export interface LayoutData {
