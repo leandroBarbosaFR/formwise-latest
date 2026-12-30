@@ -60,6 +60,15 @@ const gtmId = ctx.layout.integrations?.googleTagManagerId;
 // to ask for consent it stays off. Also off in the Studio's preview.
 const hubspot = ctx.layout.integrations?.hubspot;
 const chatPortalId = hubspot?.chat && axeptio?.clientId && !getPreview() ? hubspot.portalId : undefined;
+// Google Consent Mode v2: everything is refused until the visitor accepts in the Axeptio banner.
+// Axeptio gets the same defaults, so it passes the visitor's choices on to Google.
+const consentDefaults = {
+	ad_storage: 'denied',
+	ad_user_data: 'denied',
+	ad_personalization: 'denied',
+	analytics_storage: 'denied',
+	wait_for_update: 500,
+};
 const cookiesVersion = (
 	banners.find((b) => b.language === ctx.lang) ??
 	banners.find((b) => b.language === BASE_LANGUAGE) ??
@@ -73,19 +82,12 @@ const cookiesVersion = (
 		<meta name="viewport" content="width=device-width" />
 		{
 			gtmId && (
-				<script is:inline define:vars={{ gtmId }}>
-					// Google Consent Mode v2: everything is refused until the visitor accepts in the Axeptio banner
+				<script is:inline define:vars={{ gtmId, consentDefaults }}>
 					window.dataLayer = window.dataLayer || [];
 					function gtag() {
 						dataLayer.push(arguments);
 					}
-					gtag('consent', 'default', {
-						ad_storage: 'denied',
-						ad_user_data: 'denied',
-						ad_personalization: 'denied',
-						analytics_storage: 'denied',
-						wait_for_update: 500,
-					});
+					gtag('consent', 'default', consentDefaults);
 					// Google Tag Manager
 					(function (w, d, s, l, i) {
 						w[l] = w[l] || [];
@@ -163,8 +165,10 @@ const cookiesVersion = (
 
 		{
 			axeptio?.clientId && (
-				<script is:inline define:vars={{ clientId: axeptio.clientId, cookiesVersion }}>
-					window.axeptioSettings = cookiesVersion ? { clientId, cookiesVersion } : { clientId };
+				<script is:inline define:vars={{ clientId: axeptio.clientId, cookiesVersion, googleConsentMode: gtmId && { default: consentDefaults } }}>
+					window.axeptioSettings = { clientId };
+					if (cookiesVersion) axeptioSettings.cookiesVersion = cookiesVersion;
+					if (googleConsentMode) axeptioSettings.googleConsentMode = googleConsentMode;
 					(function (d, s) {
 						var t = d.getElementsByTagName(s)[0],
 							e = d.createElement(s);
