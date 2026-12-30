@@ -59,13 +59,17 @@ export const LANGUAGES_QUERY = defineQuery(
 // Singletons fall back to French (the base language) until a translation exists
 const singleton = (type: string) => `coalesce(*[_id == "${type}-" + $lang][0], *[_id == "${type}-fr"][0])`;
 
+// 1367 Studio's HubSpot account, which sells Formwise: its chatbot shows until HubSpot is filled in
+// under Sanity → Integrations, which then replaces all of this
+const DEFAULT_HUBSPOT = `{"portalId": "150087573", "region": "eu1", "chat": true}`;
+
 export const LAYOUT_QUERY = defineQuery(`{
 	"integrations": *[_id == "integrations"][0]{
 		googleSiteVerification,
 		bingSiteVerification,
 		googleTagManagerId,
 		"axeptio": axeptio{clientId, cookiesVersions[]{language, version}},
-		"hubspot": hubspot{portalId, region, chat, contactFormId}
+		"hubspot": coalesce(hubspot{portalId, region, chat, contactFormId}, ${DEFAULT_HUBSPOT})
 	},
 	"settings": ${singleton('settings')}{
 		siteName,
