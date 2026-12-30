@@ -26,7 +26,9 @@ export default defineConfig({
 	// shows up on the site within about a minute, with no rebuild or deploy needed.
 	output: 'server',
 	// The preview cookie (holding SANITY_PREVIEW_SECRET) skips the cache, so the Studio sees drafts.
-	// API routes are never cached.
+	// API routes are never cached: a cached reply would silently drop the message it answers. Keep them at least
+	// two levels deep (/api/forms/contact/): the exclude below only covers URLs without the trailing slash, and
+	// a one-level URL like /api/contact/ would be cached as a page ("/language/page/").
 	adapter: vercel({
 		isr: { expiration: 60, bypassToken: SANITY_PREVIEW_SECRET || undefined, exclude: [/^\/api\//] },
 	}),

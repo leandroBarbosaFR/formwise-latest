@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
-import { channelOf } from '../../lib/channel';
-import { getLayout } from '../../lib/data';
-import { sendToHubspot } from '../../lib/hubspotForm';
-import { BASE_LANGUAGE } from '../../lib/languages';
+import { channelOf } from '../../../lib/channel';
+import { getLayout } from '../../../lib/data';
+import { sendToHubspot } from '../../../lib/hubspotForm';
+import { BASE_LANGUAGE } from '../../../lib/languages';
 
 // Contact form submissions, sent to the team's inbox with Resend (https://resend.com/docs/api-reference/emails/send-email)
 // and, when a HubSpot form is set in Sanity → Integrations, added to HubSpot as a contact.
