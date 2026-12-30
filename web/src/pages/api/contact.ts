@@ -1,8 +1,13 @@
 import type { APIRoute } from 'astro';
 import { channelOf } from '../../lib/channel';
+import { getLayout } from '../../lib/data';
+import { sendToHubspot } from '../../lib/hubspotForm';
+import { BASE_LANGUAGE } from '../../lib/languages';
 
-// Contact form submissions, sent to the team's inbox with Resend (https://resend.com/docs/api-reference/emails/send-email).
-// Needs these environment variables on Vercel:
+// Contact form submissions, sent to the team's inbox with Resend (https://resend.com/docs/api-reference/emails/send-email)
+// and, when a HubSpot form is set in Sanity → Integrations, added to HubSpot as a contact.
+// The visitor sees an error only if neither of them received the message.
+// The e-mail needs these environment variables on Vercel:
 // - RESEND_API_KEY: API key from resend.com
 // - CONTACT_EMAIL_TO: inbox that receives the messages
 // - CONTACT_EMAIL_FROM: sender on a domain verified in Resend, e.g. "Formwise <contact@formwise.fr>"
@@ -26,15 +31,7 @@ const SOURCE_FIELDS = [
 const reply = (status: number, body: Record<string, unknown>) =>
 	new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-export const POST: APIRoute = async ({ request }) => {
-	const apiKey = import.meta.env.RESEND_API_KEY;
-	const to = import.meta.env.CONTACT_EMAIL_TO;
-	const from = import.meta.env.CONTACT_EMAIL_FROM;
-	if (!apiKey || !to || !from) {
-		console.error('Contact form: RESEND_API_KEY, CONTACT_EMAIL_TO or CONTACT_EMAIL_FROM is missing');
-		return reply(500, { error: 'not-configured' });
-	}
-
+export const POST: APIRoute = async ({ request, cookies }) => {
 	const form = await request.formData().catch(() => null);
 	if (!form) return reply(400, { error: 'invalid' });
 	const field = (name: keyof typeof LIMITS) => String(form.get(name) ?? '').trim().slice(0, LIMITS[name]);
@@ -53,6 +50,47 @@ export const POST: APIRoute = async ({ request }) => {
 	for (const [key] of SOURCE_FIELDS) {
 		const value = String(form.get(key) ?? '').trim().slice(0, 300);
 		if (value) source[key] = value;
+	}
+
+	const [emailed, inHubspot] = await Promise.all([
+		sendEmail({ name, email, organization, message, lang, source }),
+		// HubSpot being down or misconfigured must never block the e-mail
+		getLayout(BASE_LANGUAGE)
+			.then(({ integrations }) =>
+				sendToHubspot(integrations?.hubspot, {
+					name,
+					email,
+					organization,
+					message,
+					pageUri: new URL(source.page ?? '/', request.url).href,
+					// Only there if the visitor accepted HubSpot's cookies: links the message to their visit
+					hutk: cookies.get('hubspotutk')?.value,
+				}),
+			)
+			.catch((error) => {
+				console.error('Contact form: HubSpot failed', error);
+				return false;
+			}),
+	]);
+	return emailed || inHubspot ? reply(200, { ok: true }) : reply(502, { error: 'send-failed' });
+};
+
+interface Lead {
+	name: string;
+	email: string;
+	organization: string;
+	message: string;
+	lang: string;
+	source: Record<string, string>;
+}
+
+async function sendEmail({ name, email, organization, message, lang, source }: Lead): Promise<boolean> {
+	const apiKey = import.meta.env.RESEND_API_KEY;
+	const to = import.meta.env.CONTACT_EMAIL_TO;
+	const from = import.meta.env.CONTACT_EMAIL_FROM;
+	if (!apiKey || !to || !from) {
+		console.error('Contact form: RESEND_API_KEY, CONTACT_EMAIL_TO or CONTACT_EMAIL_FROM is missing');
+		return false;
 	}
 	const channel = channelOf(source);
 
@@ -97,7 +135,7 @@ export const POST: APIRoute = async ({ request }) => {
 
 	if (!response?.ok) {
 		console.error('Contact form: Resend failed', response?.status, await response?.text().catch(() => ''));
-		return reply(502, { error: 'send-failed' });
+		return false;
 	}
-	return reply(200, { ok: true });
-};
+	return true;
+}
