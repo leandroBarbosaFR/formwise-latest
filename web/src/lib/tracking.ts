@@ -109,13 +109,13 @@ function newClickId() {
 	}
 }
 
-// Anonymous row in the "Clics Essai gratuit" sheet (see pages/api/signup-click.ts). sendBeacon
+// Anonymous row in the "Clics Essai gratuit" sheet (see pages/api/forms/signup-click.ts). sendBeacon
 // survives the navigation to the app; nothing personal is sent, only where the visit came from.
 function logSignUpClick(data: Record<string, string>) {
 	try {
 		const body = new Blob([JSON.stringify(data)], { type: 'application/json' });
-		if (!navigator.sendBeacon?.('/api/signup-click', body)) {
-			fetch('/api/signup-click', { method: 'POST', body, keepalive: true }).catch(() => {});
+		if (!navigator.sendBeacon?.('/api/forms/signup-click/', body)) {
+			fetch('/api/forms/signup-click/', { method: 'POST', body, keepalive: true }).catch(() => {});
 		}
 	} catch {
 		// Best effort: never block the visitor on their way to the trial

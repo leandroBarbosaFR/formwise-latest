@@ -10,7 +10,7 @@ const { section, ctx } = Astro.props;
 const { settings } = ctx.layout;
 const labels = section.labels ?? {};
 // A form service set in Sanity takes over; otherwise messages are emailed to the team with Resend
-const action: string = section.formEndpoint ?? '/api/contact/';
+const action: string = section.formEndpoint ?? '/api/forms/contact/';
 
 const details = [
 	// Hidden for now, until the real address replaces the placeholder in Settings
@@ -99,7 +99,7 @@ const field =
 <script>
 	import { leadSource, track } from '../../lib/tracking';
 
-	// Sent in the background (our /api/contact route or a form service such as Formspree),
+	// Sent in the background (our /api/forms/contact route or a form service such as Formspree),
 	// so the visitor stays on the page
 	document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
 		const success = form.querySelector<HTMLElement>('[data-success]');
@@ -113,7 +113,7 @@ const field =
 			const body = new FormData(form);
 			// Where the visitor came from (ad, search, campaign), included in the e-mail for the leads sheet
 			const source = leadSource();
-			if (form.action.includes('/api/contact')) {
+			if (form.action.includes('/api/forms/contact')) {
 				body.set('page', location.pathname);
 				for (const [key, value] of Object.entries(source)) if (value) body.set(key, value);
 			}

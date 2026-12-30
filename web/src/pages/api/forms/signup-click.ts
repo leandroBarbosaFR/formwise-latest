@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { channelOf } from '../../lib/channel';
+import { channelOf } from '../../../lib/channel';
 
 // Logs each click on "Essai gratuit" / "Créer un compte" (sent by lib/tracking.ts) as a row of the
 // "Clics Essai gratuit" tab of the sign-ups Google Sheet, through its Apps Script web app.
