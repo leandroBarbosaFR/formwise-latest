@@ -59,9 +59,9 @@ export const LANGUAGES_QUERY = defineQuery(
 // Singletons fall back to French (the base language) until a translation exists
 const singleton = (type: string) => `coalesce(*[_id == "${type}-" + $lang][0], *[_id == "${type}-fr"][0])`;
 
-// 1367 Studio's HubSpot account, which sells Formwise: its chatbot shows until HubSpot is filled in
-// under Sanity → Integrations, which then replaces all of this
-const DEFAULT_HUBSPOT = `{"portalId": "150087573", "region": "eu1", "chat": true}`;
+// 1367 Studio's HubSpot account, which sells Formwise: its chatbot shows and contact messages go to its
+// "formwise.fr contact form" until HubSpot is filled in under Sanity → Integrations, which then replaces all of this
+const DEFAULT_HUBSPOT = `{"portalId": "150087573", "region": "eu1", "chat": true, "contactFormId": "b2eb4886-d8a6-4998-a067-952000404787"}`;
 
 export const LAYOUT_QUERY = defineQuery(`{
 	"integrations": *[_id == "integrations"][0]{
